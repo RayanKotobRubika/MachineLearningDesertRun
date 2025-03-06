@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 166389484652642903}
   - component: {fileID: 2938209017403816951}
-  - component: {fileID: 5553644886902564630}
   - component: {fileID: 4092369961408228257}
+  - component: {fileID: 889327356118305697}
   - component: {fileID: 8532107514134019608}
   - component: {fileID: 6767696502733517411}
   m_Layer: 7
@@ -80,7 +80,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: d462d72eb42289748888d546748e084b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8b539879c432086438366f6dd17c1661, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -91,7 +91,34 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!58 &5553644886902564630
+--- !u!50 &4092369961408228257
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4299675193029533496}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 5
+  m_Material: {fileID: 6200000, guid: 924961de54ac7bb40af6f02d625cabd5, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
+--- !u!58 &889327356118305697
 CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -125,35 +152,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 0.47
---- !u!50 &4092369961408228257
-Rigidbody2D:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4299675193029533496}
-  m_BodyType: 0
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 0
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_GravityScale: 5
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 1
-  m_SleepingMode: 1
-  m_CollisionDetection: 1
-  m_Constraints: 4
+  m_Offset: {x: 0, y: -0.05}
+  m_Radius: 0.45
 --- !u!114 &8532107514134019608
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -184,3 +184,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b29606de6dfb0354888389699ed27336, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  Network:
+    Layers: 2c000000280000001900000001000000
+  _agentLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  _jumpPenalty: 0.1

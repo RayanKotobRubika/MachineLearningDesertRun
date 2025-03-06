@@ -1,15 +1,12 @@
 using UnityEngine;
-using System.Xml.Serialization;
 using System.IO;
 using System.Text;
+using Newtonsoft.Json;
 
-[XmlRoot("Data")]
 public class DataManager : MonoBehaviour
 {
     public static DataManager Instance;
     public string Path;
-
-    private XmlSerializer _serializer = new(typeof(Data));
     private Encoding _encoding = Encoding.UTF8;
 
     void Awake()
@@ -20,21 +17,16 @@ public class DataManager : MonoBehaviour
 
     public void Save(Data data)
     {
-        StreamWriter streamWriter = new(Path, false, _encoding);
-        _serializer.Serialize(streamWriter, data);
-        streamWriter.Close();
+        string json = JsonConvert.SerializeObject(data, Formatting.Indented);
+        File.WriteAllText(Path, json, _encoding);
     }
 
     public Data Load()
     {
         if (File.Exists(Path))
         {
-            FileStream fileStream = new(Path, FileMode.Open);
-
-            Data data = _serializer.Deserialize(fileStream) as Data;
-            fileStream.Close();
-
-            return data;
+            string json = File.ReadAllText(Path, _encoding);
+            return JsonConvert.DeserializeObject<Data>(json);
         }
 
         return null;
@@ -42,6 +34,6 @@ public class DataManager : MonoBehaviour
 
     void SetPath()
     {
-        Path = System.IO.Path.Combine(Application.persistentDataPath, "Data.xml");
+        Path = System.IO.Path.Combine(Application.persistentDataPath, "Data.json");
     }
 }

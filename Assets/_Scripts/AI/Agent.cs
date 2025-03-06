@@ -1,18 +1,32 @@
-using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Agent : MonoBehaviour
 {
     public NeuralNetwork Network;
     public float Fitness { get; set; }
+    public bool IsCurrentTarget { get; set; }
+    [SerializeField] private LayerMask _agentLayer;
+    private Image[] _uiInputImages = null;
+    private int _uiInputIndex;
     private PlayerCube _playerCube;
     private SpriteRenderer _spriteRenderer;
     private float[] _inputs;
+    private int _jumpCount;
+    [SerializeField] private float _jumpPenalty;
 
     private void Awake()
     {
         _playerCube = GetComponent<PlayerCube>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
+    }
+
+    private void Update()
+    {
+        if (_uiInputImages == null && IsCurrentTarget)
+        {
+            _uiInputImages = PlayerCubeManager.Instance.UIInputParent.GetComponentsInChildren<Image>();
+        }
     }
 
     private void FixedUpdate()
@@ -25,6 +39,9 @@ public class Agent : MonoBehaviour
     public void ResetAgent()
     {
         _inputs = new float[Network.Layers[0]];
+        
+        _jumpCount = 0;
+        IsCurrentTarget = false;
 
         if (!_playerCube.enabled) _playerCube.enabled = true;
         transform.position = PlayerCubeManager.Instance.AgentSpawnPosition.position;
@@ -37,6 +54,8 @@ public class Agent : MonoBehaviour
     private void InputUpdate()
     {
         Vector2 offsetedPos = transform.position + Vector3.up * 3f;
+
+        _uiInputIndex = 0;
 
         _inputs[0] = GetObjectAt(offsetedPos, 0, 1);
         _inputs[1] = GetObjectAt(offsetedPos, 0, 2);
@@ -88,18 +107,54 @@ public class Agent : MonoBehaviour
         _inputs[40] = GetObjectAt(offsetedPos, 6, 5);
         _inputs[41] = GetObjectAt(offsetedPos, 6, 6);
         _inputs[42] = GetObjectAt(offsetedPos, 6, 7);
+
+        float tileAdvancement = (transform.position.x - Mathf.FloorToInt(transform.position.x) - 0.5f) * 2;
+        _inputs[43] = tileAdvancement;
+        if (IsCurrentTarget)
+            PlayerCubeManager.Instance.UIInputTileAdvancement.text = $"TA : {tileAdvancement:F2}";
     }
     
     private float GetObjectAt(Vector2 position, int x, int y)
     {
-        Collider2D overlapPoint = Physics2D.OverlapPoint(position - Vector2.up * y + Vector2.right * x);
+        Collider2D overlapPoint = Physics2D.OverlapPoint(position - Vector2.up * y + Vector2.right * x, ~_agentLayer);
 
-        if (overlapPoint == null) return 0f;
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            Debug.DrawRay(position - Vector2.up * y + Vector2.right * x, Vector3.right * 0.1f, Color.red, 10f);
+        }
+
+        if (IsCurrentTarget && _uiInputImages != null)
+        {
+            if (overlapPoint == null)
+            {
+                _uiInputImages[_uiInputIndex].color = Color.white;
+                _uiInputIndex++;
+                return 0f;
+            }
+
+            if (overlapPoint.GetComponent<TerrainCollision>() != null)
+            {
+                _uiInputImages[_uiInputIndex].color = Color.yellow;
+                _uiInputIndex++;
+                return -1f;
+            }
+
+            if (overlapPoint.GetComponent<SpikeCollision>() != null)
+            {
+                _uiInputImages[_uiInputIndex].color = Color.red;
+                _uiInputIndex++;
+                return 1f;
+            }
+
+            return 0f;
+        }
+
+        if (overlapPoint == null) return -0f;
         
         if (overlapPoint.GetComponent<TerrainCollision>() != null)
-            return 0f;
-        if (overlapPoint.GetComponent<SpikeCollision>() != null)
             return -1f;
+        if (overlapPoint.GetComponent<SpikeCollision>() != null)
+            return 1f;
 
         return 0f;
     }
@@ -109,26 +164,39 @@ public class Agent : MonoBehaviour
         Network.FeedForward(_inputs);
 
         _playerCube.PlayerInput = Network.Neurons[^1][0];
+
+        if (!IsCurrentTarget) return;
+
+        PlayerCubeManager.Instance.UIOutput.text = $"{Network.Neurons[^1][0]:F2}";
+        PlayerCubeManager.Instance.UIOutputTile.color = Network.Neurons[^1][0] >= 0.5f ? Color.green : Color.red;
     }
 
     private void FitnessUpdate()
     {
-        Fitness = transform.position.x - PlayerCubeManager.Instance.AgentSpawnPosition.position.x;
+        Fitness = transform.position.x;  //- _jumpCount * _jumpPenalty;
     }
 
     public void SetFirstMaterial()
     {
-        _spriteRenderer.color = Color.red;
+        _spriteRenderer.color = Color.white;
+        _spriteRenderer.sortingOrder = 1;
     }
 
     public void SetDefaultMaterial()
     {
         _spriteRenderer.color = Color.blue;
+        _spriteRenderer.sortingOrder = 0;
     }
     
     public void SetMutatedMaterial()
     {
         _spriteRenderer.color = Color.green;
+        _spriteRenderer.sortingOrder = 0;
+    }
+
+    public void IncrementJumpCount()
+    {
+        _jumpCount++;
     }
     
 }

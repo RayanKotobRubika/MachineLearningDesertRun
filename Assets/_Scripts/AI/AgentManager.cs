@@ -29,6 +29,27 @@ public class AgentManager : MonoBehaviour
 		StartCoroutine(Loop());
 	}
 
+	private void Update()
+	{
+		if (_cameraController.Target.GetComponent<PlayerCube>().enabled) return;
+		
+		bool foundEnabled = false;
+
+		foreach (PlayerCube playerCube in _agents.Select(agent => agent.GetComponent<PlayerCube>()).Where(playerCube => playerCube.enabled))
+		{
+			_cameraController.Target.GetComponent<Agent>().IsCurrentTarget = false;
+			_cameraController.Target = playerCube;
+			playerCube.GetComponent<Agent>().IsCurrentTarget = true;
+			foundEnabled = true;
+			break;
+		}
+
+		if (!foundEnabled)
+		{
+			ResetLoop();
+		}
+	}
+
 	private IEnumerator Loop()
 	{
 		StartNewGeneration();
@@ -43,7 +64,7 @@ public class AgentManager : MonoBehaviour
 	{
 		AddOrRemoveAgents();
 		
-		_agents = _agents.OrderByDescending(a => a.Fitness).ToList();
+		_agents.Sort((a, b) => b.Fitness.CompareTo(a.Fitness));
 
 		Mutate();
 		ResetAgents();
@@ -93,6 +114,7 @@ public class AgentManager : MonoBehaviour
 		{
 			_agents[i].Network.CopyNet(_agents[i - _agents.Count / 2].Network);
 			_agents[i].Network.Mutate(_mutationRate, _mutationPower);
+			_agents[i].IsCurrentTarget = false;
 			_agents[i].SetMutatedMaterial();
 		}
 	}
@@ -110,9 +132,11 @@ public class AgentManager : MonoBehaviour
 		for (int i = 1; i < _agents.Count / 2; i++)
 		{
 			_agents[i].SetDefaultMaterial();
+			_agents[i].IsCurrentTarget = false;
 		}
 
 		_agents[0].SetFirstMaterial();
+		_agents[0].IsCurrentTarget = true;
 	}
 
 	public void ResetLoop()
@@ -165,6 +189,7 @@ public class AgentManager : MonoBehaviour
 
 	private void Focus()
 	{
-		_cameraController.Target = _agents[0].transform;
+		_cameraController.Agents = _agents;
+		_cameraController.Target = _agents[0].GetComponent<PlayerCube>();
 	}
 }

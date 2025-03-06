@@ -1,13 +1,14 @@
 using System;
+using Newtonsoft.Json;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 [Serializable]
 public class NeuralNetwork
-{
-    public int[] Layers = {44, 45, 45, 2, 1};
-    public float[][] Neurons;
-    public float[][][] Axons;
+{   
+    [JsonProperty] public int[] Layers = {44, 40, 25, 1};
+    [JsonProperty] public float[][] Neurons;
+    [JsonProperty] public float[][][] Axons;
     
     public NeuralNetwork() 
     {}

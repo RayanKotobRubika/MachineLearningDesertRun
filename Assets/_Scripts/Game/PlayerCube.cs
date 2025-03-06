@@ -28,12 +28,17 @@ public class PlayerCube : MonoBehaviour
         Move();
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         if (WallHit())
             Die();
         
+        bool wasGrounded = _isGrounded;
+        _isGrounded = Physics2D.BoxCast(transform.position - Vector3.up * 0.5f, new Vector2(1f, 0.1f), 0f, Vector2.zero, 0.1f, _groundLayer);
 
+        if (!wasGrounded && _isGrounded)
+            _jumped = false;
+        
         if (_isGrounded)
             _coyoteTimeCounter = _coyoteTime; 
         else
@@ -42,20 +47,11 @@ public class PlayerCube : MonoBehaviour
         Move();
     }
 
-    private void FixedUpdate()
-    {
-        bool wasGrounded = _isGrounded;
-        _isGrounded = Physics2D.BoxCast(transform.position - Vector3.up * 0.5f, new Vector2(1f, 0.1f), 0f, Vector2.zero, 0.1f, _groundLayer);
-
-        if (!wasGrounded && _isGrounded)
-            _jumped = false;
-    }
-
     private void Move()
     {
         _rb.linearVelocity = new Vector2(_movementSpeed, _rb.linearVelocity.y);
 
-        if (PlayerInput < 0.5f && !Input.GetKeyDown(KeyCode.Space)) return;
+        if (PlayerInput < 0.5f) return;
 
         if (_coyoteTimeCounter > 0 && !_jumped)
             Jump();
@@ -63,6 +59,7 @@ public class PlayerCube : MonoBehaviour
 
     private void Jump()
     {
+        GetComponent<Agent>().IncrementJumpCount();
         _jumped = true;
         _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, _jumpForce);
         _coyoteTimeCounter = 0;
